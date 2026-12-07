@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import me.kichyassine.logistics.memento.ExpeditionMemento;
 import me.kichyassine.logistics.observer.ExpeditionObserver;
 import me.kichyassine.logistics.security.Role;
 import me.kichyassine.logistics.security.SecuredBy;
 import me.kichyassine.logistics.state.EtatExpedition;
 import me.kichyassine.logistics.state.EtatPreparation;
+import me.kichyassine.logistics.validation.ValidateurItineraire;
 
 public class Expedition {
     private final String id;
@@ -91,15 +93,28 @@ public class Expedition {
     }
 
     public boolean estValideItineraire() {
-        if (troncons.isEmpty()) {
-            return false;
+        return ValidateurItineraire.chaineStandard().valider(this);
+    }
+
+    public boolean estValideSelon(ValidateurItineraire validateur) {
+        Objects.requireNonNull(validateur, "Validateur obligatoire");
+        return validateur.valider(this);
+    }
+
+    public ExpeditionMemento sauvegarderItineraire() {
+        if (!(etat instanceof EtatPreparation)) {
+            throw new IllegalStateException("Sauvegarde interdite dans l'etat : " + etat.getNomEtat());
         }
-        for (int i = 0; i < troncons.size() - 1; i++) {
-            if (!troncons.get(i).getArrivee().equals(troncons.get(i + 1).getDepart())) {
-                return false;
-            }
+        return new ExpeditionMemento(troncons);
+    }
+
+    public void restaurerItineraire(ExpeditionMemento memento) {
+        Objects.requireNonNull(memento, "Memento obligatoire");
+        if (!(etat instanceof EtatPreparation)) {
+            throw new IllegalStateException("Restauration interdite dans l'etat : " + etat.getNomEtat());
         }
-        return true;
+        troncons.clear();
+        troncons.addAll(memento.getTroncons());
     }
 
     public double estimerCout() {

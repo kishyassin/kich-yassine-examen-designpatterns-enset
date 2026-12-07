@@ -6,10 +6,10 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
-import me.kichyassine.logistics.adapter.LegacyTarifAdapter;
 import me.kichyassine.logistics.aspect.LoggingAspect;
 import me.kichyassine.logistics.decorator.OptionManutentionSpeciale;
 import me.kichyassine.logistics.decorator.OptionSuiviRenforce;
+import me.kichyassine.logistics.factory.TarifFactory;
 import me.kichyassine.logistics.model.*;
 import me.kichyassine.logistics.observer.ExpeditionObserver;
 import me.kichyassine.logistics.observer.ServiceInfoClient;
@@ -17,8 +17,6 @@ import me.kichyassine.logistics.observer.TableauDeBord;
 import me.kichyassine.logistics.security.Role;
 import me.kichyassine.logistics.security.SecurityContext;
 import me.kichyassine.logistics.strategy.PolitiqueTarifaire;
-import me.kichyassine.logistics.strategy.TarifExpress;
-import me.kichyassine.logistics.strategy.TarifStandard;
 
 public class LogisticsFxApp extends Application {
     private final Site casa = new Site("CAS", "Casablanca", SiteType.DEPOT);
@@ -94,11 +92,7 @@ public class LogisticsFxApp extends Application {
         addTronconBtn.setOnAction(e -> {
             try {
                 double dist = Double.parseDouble(distField.getText().trim());
-                PolitiqueTarifaire politique = switch (tarifBox.getValue()) {
-                    case "Express" -> new TarifExpress();
-                    case "Ancien (Adapter)" -> new LegacyTarifAdapter();
-                    default -> new TarifStandard();
-                };
+                PolitiqueTarifaire politique = TarifFactory.creer(tarifBox.getValue());
                 ITroncon troncon = new Troncon(departBox.getValue(), arriveeBox.getValue(), dist, politique);
                 if (suiviCb.isSelected()) {
                     troncon = new OptionSuiviRenforce(troncon);

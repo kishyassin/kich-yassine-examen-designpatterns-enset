@@ -18,7 +18,11 @@ public class LoggingAspect {
             + "execution(* me.kichyassine.logistics.adapter..*(..)) || "
             + "execution(* me.kichyassine.logistics.state..*(..)) || "
             + "execution(* me.kichyassine.logistics.observer..*(..)) || "
-            + "execution(* me.kichyassine.logistics.decorator..*(..))")
+            + "execution(* me.kichyassine.logistics.decorator..*(..)) || "
+            + "execution(* me.kichyassine.logistics.factory..*(..)) || "
+            + "execution(* me.kichyassine.logistics.builder..*(..)) || "
+            + "execution(* me.kichyassine.logistics.validation..*(..)) || "
+            + "execution(* me.kichyassine.logistics.memento..*(..))")
     public Object journaliser(ProceedingJoinPoint joinPoint) throws Throwable {
         String methodName = joinPoint.getSignature().toShortString();
         try {
