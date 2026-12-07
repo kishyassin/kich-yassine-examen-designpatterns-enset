@@ -6,8 +6,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.DeclarePrecedence;
 
 @Aspect
+@DeclarePrecedence("me.kichyassine.logistics.aspect.LoggingAspect, me.kichyassine.logistics.aspect.SecurityAspect")
 public class LoggingAspect {
     private static final List<String> LOGS = new CopyOnWriteArrayList<>();
 

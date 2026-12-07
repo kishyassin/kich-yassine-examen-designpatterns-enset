@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import me.kichyassine.logistics.observer.ExpeditionObserver;
+import me.kichyassine.logistics.security.Role;
+import me.kichyassine.logistics.security.SecuredBy;
 import me.kichyassine.logistics.state.EtatExpedition;
 import me.kichyassine.logistics.state.EtatPreparation;
 
@@ -78,10 +80,12 @@ public class Expedition {
         troncons.remove(index);
     }
 
+    @SecuredBy(roles = {Role.AGENT})
     public void expedier() {
         etat.expedier(this);
     }
 
+    @SecuredBy(roles = {Role.AGENT})
     public void confirmerLivraison() {
         etat.confirmerLivraison(this);
     }

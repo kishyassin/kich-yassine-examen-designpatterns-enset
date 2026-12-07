@@ -12,13 +12,27 @@ import me.kichyassine.logistics.model.SiteType;
 import me.kichyassine.logistics.model.Troncon;
 import me.kichyassine.logistics.observer.ServiceInfoClient;
 import me.kichyassine.logistics.observer.TableauDeBord;
+import me.kichyassine.logistics.security.Role;
+import me.kichyassine.logistics.security.SecurityContext;
 import me.kichyassine.logistics.strategy.TarifExpress;
 import me.kichyassine.logistics.strategy.TarifStandard;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ExpeditionModelTest {
+
+    @BeforeEach
+    void loginAgent() {
+        SecurityContext.login("agent-test", Role.AGENT);
+    }
+
+    @AfterEach
+    void logout() {
+        SecurityContext.logout();
+    }
 
     @Test
     void testStrategiesEtChangementDynamique() {
