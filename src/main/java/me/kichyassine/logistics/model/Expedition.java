@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import me.kichyassine.logistics.observer.ExpeditionObserver;
 import me.kichyassine.logistics.state.EtatExpedition;
 import me.kichyassine.logistics.state.EtatPreparation;
 
@@ -11,6 +12,7 @@ public class Expedition {
     private final String id;
     private final Colis colis;
     private final List<ITroncon> troncons = new ArrayList<>();
+    private final List<ExpeditionObserver> observers = new ArrayList<>();
     private EtatExpedition etat = new EtatPreparation();
 
     public Expedition(String id, Colis colis) {
@@ -33,8 +35,27 @@ public class Expedition {
         return etat;
     }
 
-    public void setEtat(EtatExpedition etat) {
-        this.etat = Objects.requireNonNull(etat, "Etat obligatoire");
+    public void setEtat(EtatExpedition nouvelEtat) {
+        String ancienEtat = this.etat.getNomEtat();
+        this.etat = Objects.requireNonNull(nouvelEtat, "Etat obligatoire");
+        notifierObservateurs(ancienEtat, this.etat.getNomEtat());
+    }
+
+    public void abonner(ExpeditionObserver observer) {
+        Objects.requireNonNull(observer, "Observateur obligatoire");
+        if (!observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    public void desabonner(ExpeditionObserver observer) {
+        observers.remove(observer);
+    }
+
+    public void notifierObservateurs(String ancienEtat, String nouvelEtat) {
+        for (ExpeditionObserver observer : new ArrayList<>(observers)) {
+            observer.actualiser(this, ancienEtat, nouvelEtat);
+        }
     }
 
     public List<ITroncon> getTroncons() {
